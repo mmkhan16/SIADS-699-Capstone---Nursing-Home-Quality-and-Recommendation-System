@@ -1,0 +1,3 @@
+Datasets/*.zip
+Datasets/*.part
+.ipynb_checkpoints/
