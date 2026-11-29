@@ -4,3 +4,4 @@ plotly
 ipython
 jupyter
 ipykernel
+scikit-learn
