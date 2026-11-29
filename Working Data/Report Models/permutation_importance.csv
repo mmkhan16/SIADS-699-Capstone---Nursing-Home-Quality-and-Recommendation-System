@@ -1,0 +1,115 @@
+area,model,measure,pr_auc_drop,measure_area
+staffing,Logistic regression,total_nurse_hours_per_resident_day,0.09477355417689566,staffing
+staffing,Logistic regression,rn_hours_per_resident_day,0.023587557538821885,staffing
+staffing,Logistic regression,weekend_total_nurse_hours_per_resident_day,0.03730985115193399,staffing
+staffing,Logistic regression,weekend_rn_hours_per_resident_day,0.0010608238250539581,staffing
+staffing,Logistic regression,total_nursing_staff_turnover,0.017274691360524064,workforce
+staffing,Logistic regression,rn_turnover,0.004295629258498727,workforce
+staffing,Logistic regression,infection_control_citations_3yr,0.0011841714094160498,safety
+staffing,Logistic regression,number_of_fines,0.01287420583248509,safety
+staffing,Logistic regression,total_number_of_penalties,0.0131415284680891,safety
+staffing,Logistic regression,abuse_icon,0.0024691869499162875,safety
+staffing,Logistic regression,qm_rating,0.03910590599740249,quality
+staffing,Logistic regression,long_stay_qm_rating,0.0095380835965412,quality
+staffing,Logistic regression,inspection timing,-0.00014106370700611714,safety
+staffing,Logistic regression,residents & occupancy,0.10326315794578785,staffing
+staffing,Logistic regression,context,0.04802549169350037,context
+staffing,Random forest,total_nurse_hours_per_resident_day,0.02563125833922425,staffing
+staffing,Random forest,rn_hours_per_resident_day,0.008854865808578527,staffing
+staffing,Random forest,weekend_total_nurse_hours_per_resident_day,0.009206267612261176,staffing
+staffing,Random forest,weekend_rn_hours_per_resident_day,0.0013937380780813524,staffing
+staffing,Random forest,total_nursing_staff_turnover,0.012889375962448898,workforce
+staffing,Random forest,rn_turnover,0.008562915169658366,workforce
+staffing,Random forest,infection_control_citations_3yr,-6.160331170283288e-05,safety
+staffing,Random forest,number_of_fines,0.0009561569462084122,safety
+staffing,Random forest,total_number_of_penalties,0.0004697243352871731,safety
+staffing,Random forest,abuse_icon,-7.579244131565114e-07,safety
+staffing,Random forest,qm_rating,0.0014048141658042541,quality
+staffing,Random forest,long_stay_qm_rating,0.0010945102372815392,quality
+staffing,Random forest,inspection timing,0.002648361058196195,safety
+staffing,Random forest,residents & occupancy,0.05330871629597001,staffing
+staffing,Random forest,context,0.0027967559147284624,context
+workforce,Logistic regression,total_nurse_hours_per_resident_day,-0.00027273112160373464,staffing
+workforce,Logistic regression,rn_hours_per_resident_day,0.041652457433213885,staffing
+workforce,Logistic regression,weekend_total_nurse_hours_per_resident_day,0.005588292688488576,staffing
+workforce,Logistic regression,weekend_rn_hours_per_resident_day,0.008544123376812374,staffing
+workforce,Logistic regression,total_nursing_staff_turnover,0.005232963681824816,workforce
+workforce,Logistic regression,rn_turnover,0.08299193479401677,workforce
+workforce,Logistic regression,infection_control_citations_3yr,0.003726969890213853,safety
+workforce,Logistic regression,number_of_fines,0.006490081885053826,safety
+workforce,Logistic regression,total_number_of_penalties,0.011081250141300921,safety
+workforce,Logistic regression,abuse_icon,-0.0014639391674003226,safety
+workforce,Logistic regression,qm_rating,0.022974611694679514,quality
+workforce,Logistic regression,long_stay_qm_rating,0.006039539591240206,quality
+workforce,Logistic regression,inspection timing,0.004767025762040744,safety
+workforce,Logistic regression,residents & occupancy,0.06637174743864695,staffing
+workforce,Logistic regression,context,0.0025415530546142873,context
+workforce,Random forest,total_nurse_hours_per_resident_day,0.003362131136996923,staffing
+workforce,Random forest,rn_hours_per_resident_day,0.02279228418379618,staffing
+workforce,Random forest,weekend_total_nurse_hours_per_resident_day,0.0011814049993094655,staffing
+workforce,Random forest,weekend_rn_hours_per_resident_day,0.0030698019138300317,staffing
+workforce,Random forest,total_nursing_staff_turnover,0.009016817562602161,workforce
+workforce,Random forest,rn_turnover,0.10069679708674066,workforce
+workforce,Random forest,infection_control_citations_3yr,1.6707335977657795e-05,safety
+workforce,Random forest,number_of_fines,-0.0011301500101910482,safety
+workforce,Random forest,total_number_of_penalties,-0.0012909775101750214,safety
+workforce,Random forest,abuse_icon,-0.0014887012708077834,safety
+workforce,Random forest,qm_rating,-0.0004653880701227335,quality
+workforce,Random forest,long_stay_qm_rating,0.00017406338246224914,quality
+workforce,Random forest,inspection timing,0.002243084984032121,safety
+workforce,Random forest,residents & occupancy,0.03233112179273414,staffing
+workforce,Random forest,context,0.0025645632533905505,context
+safety,Logistic regression,total_nurse_hours_per_resident_day,0.008657438024078626,staffing
+safety,Logistic regression,rn_hours_per_resident_day,0.002569204951311114,staffing
+safety,Logistic regression,weekend_total_nurse_hours_per_resident_day,0.0027505717667556016,staffing
+safety,Logistic regression,weekend_rn_hours_per_resident_day,0.00148677181582955,staffing
+safety,Logistic regression,total_nursing_staff_turnover,0.001339425953993556,workforce
+safety,Logistic regression,rn_turnover,0.0037016796255315287,workforce
+safety,Logistic regression,infection_control_citations_3yr,0.005947235853324018,safety
+safety,Logistic regression,number_of_fines,0.023112082177826666,safety
+safety,Logistic regression,total_number_of_penalties,0.02258681616861923,safety
+safety,Logistic regression,abuse_icon,0.00023390257736657002,safety
+safety,Logistic regression,qm_rating,0.014788033273016643,quality
+safety,Logistic regression,long_stay_qm_rating,-0.001289742412488859,quality
+safety,Logistic regression,inspection timing,0.0983953193120493,safety
+safety,Logistic regression,context,0.0064587517255627796,context
+safety,Random forest,total_nurse_hours_per_resident_day,0.0001331655375900557,staffing
+safety,Random forest,rn_hours_per_resident_day,-0.0012972425540203059,staffing
+safety,Random forest,weekend_total_nurse_hours_per_resident_day,-0.0018696303564627037,staffing
+safety,Random forest,weekend_rn_hours_per_resident_day,-0.002092655526453935,staffing
+safety,Random forest,total_nursing_staff_turnover,-0.0007360067242536313,workforce
+safety,Random forest,rn_turnover,0.0013355372969235206,workforce
+safety,Random forest,infection_control_citations_3yr,0.0013697327802839239,safety
+safety,Random forest,number_of_fines,-0.0006320174586632773,safety
+safety,Random forest,total_number_of_penalties,0.0015616756759004868,safety
+safety,Random forest,abuse_icon,0.0003456387357371378,safety
+safety,Random forest,qm_rating,-0.0020189222270246554,quality
+safety,Random forest,long_stay_qm_rating,-0.0010667160245197427,quality
+safety,Random forest,inspection timing,0.12725862132894578,safety
+safety,Random forest,context,0.006913018514242882,context
+quality,Logistic regression,total_nurse_hours_per_resident_day,0.009625828011694168,staffing
+quality,Logistic regression,rn_hours_per_resident_day,-0.0005989590441022689,staffing
+quality,Logistic regression,weekend_total_nurse_hours_per_resident_day,0.01063983360150167,staffing
+quality,Logistic regression,weekend_rn_hours_per_resident_day,0.0008682334029377717,staffing
+quality,Logistic regression,total_nursing_staff_turnover,0.012724031333598803,workforce
+quality,Logistic regression,rn_turnover,0.0011729751987729076,workforce
+quality,Logistic regression,infection_control_citations_3yr,0.0025355408056818387,safety
+quality,Logistic regression,number_of_fines,0.003915427422243656,safety
+quality,Logistic regression,total_number_of_penalties,0.015550515193882564,safety
+quality,Logistic regression,abuse_icon,0.0024767061423493866,safety
+quality,Logistic regression,qm_rating,0.014700013891336813,quality
+quality,Logistic regression,long_stay_qm_rating,0.009284957295036275,quality
+quality,Logistic regression,context,0.007400943521206256,context
+quality,Random forest,total_nurse_hours_per_resident_day,-0.00027058258576739824,staffing
+quality,Random forest,rn_hours_per_resident_day,-0.0024572364410359593,staffing
+quality,Random forest,weekend_total_nurse_hours_per_resident_day,-0.0006035779170760295,staffing
+quality,Random forest,weekend_rn_hours_per_resident_day,-0.0009831396863180981,staffing
+quality,Random forest,total_nursing_staff_turnover,0.001620827741590077,workforce
+quality,Random forest,rn_turnover,-0.0002781349509830185,workforce
+quality,Random forest,infection_control_citations_3yr,-0.0006938657717833197,safety
+quality,Random forest,number_of_fines,-0.0005416124857918758,safety
+quality,Random forest,total_number_of_penalties,0.0004371669263442864,safety
+quality,Random forest,abuse_icon,-0.0004517724209428346,safety
+quality,Random forest,qm_rating,0.029891846371693526,quality
+quality,Random forest,long_stay_qm_rating,0.03180033720588016,quality
+quality,Random forest,context,0.00785196890933502,context
