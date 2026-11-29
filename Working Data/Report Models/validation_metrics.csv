@@ -1,0 +1,13 @@
+area,model,pr_auc
+staffing,Baseline 3: own-area history,0.2635801209255625
+staffing,Logistic regression,0.2733461299697813
+staffing,Random forest,0.28112011199964493
+workforce,Baseline 3: own-area history,0.23464190517007893
+workforce,Logistic regression,0.24776221637831575
+workforce,Random forest,0.2516497294039909
+safety,Baseline 3: own-area history,0.33397199662026616
+safety,Logistic regression,0.28144894236366397
+safety,Random forest,0.31424540897060665
+quality,Baseline 3: own-area history,0.38276661932658695
+quality,Logistic regression,0.37253744531940597
+quality,Random forest,0.3911237281705613
