@@ -1,7 +1,8 @@
 pandas
 numpy
-plotly
+plotly>=6.0
 ipython
 jupyter
 ipykernel
 scikit-learn
+streamlit>=1.52.0
