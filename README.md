@@ -124,6 +124,14 @@ git commit -m "Update processed provider information datasets"
 git push origin main
 ```
 
+### 7. Running the Recommendation System
+
+To run the recommendation application, run this in terminal within the virtual environment:
+
+```bash
+python -m streamlit run app.py
+```
+
 ### Reproducibility
 
 The original CMS datasets are downloaded directly from their source rather than stored in this repository. CMS may periodically update its annual archives, particularly for the current reporting year. As a result, rerunning the data processing notebook at a later date may produce different results. The compressed processed datasets included in this repository provide a consistent reference for subsequent analyses.
