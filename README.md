@@ -51,6 +51,7 @@ The notebook extracts, combines, and validates the monthly provider information 
 ```text
 Working Data/Provider Info Yearly/
 ```
+*Note: If you run into an SSL error when running the cell to download the CMS data, run this in your terminal to resolve the issue: brew install ca-certificates
 
 ### 4. Compress the Processed Data
 
