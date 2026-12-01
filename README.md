@@ -132,6 +132,32 @@ To run the recommendation application, run this in terminal within the virtual e
 python -m streamlit run app.py
 ```
 
+### 8. ZIP Code Centre Points
+
+The recommender (`app.py` and `Notebooks/05_recommender_with_decline_flags (1).ipynb`) centres each search on the searched ZIP code's centre point, read from:
+
+```text
+Working Data/zip_centroids.csv.gz
+```
+
+The file has one row per ZIP code with three columns: `zip5`, `lat` and `lon`. It is committed to the repository so searches give the same results for everyone. If a ZIP code is not in the file, the recommender falls back to the average location of the nursing homes in that ZIP code (or, failing that, in its 3-digit ZIP prefix).
+
+**Source:** U.S. Census Bureau, 2025 Gazetteer Files, ZIP Code Tabulation Areas (`2025_Gaz_zcta_national.zip`), from the [Census Gazetteer Files page](https://www.census.gov/geographies/reference-files/time-series/geo/gazetteer-files.html). Each row's centre is the ZCTA's internal point (`INTPTLAT`, `INTPTLONG`). ZCTAs closely approximate, but do not exactly match, USPS ZIP codes.
+
+To rebuild the file, download and unzip the gazetteer, then run from the repository root:
+
+```python
+import pandas as pd
+
+z = pd.read_csv('2025_Gaz_zcta_national.txt', sep='|', dtype={'GEOID': str})
+z.columns = z.columns.str.strip()
+out = pd.DataFrame({'zip5': z['GEOID'].str.zfill(5),
+                    'lat': z['INTPTLAT'].round(6),
+                    'lon': z['INTPTLONG'].round(6)})
+out = out.dropna().drop_duplicates('zip5').sort_values('zip5')
+out.to_csv('Working Data/zip_centroids.csv.gz', index=False, compression='gzip')
+```
+
 ### Reproducibility
 
 The original CMS datasets are downloaded directly from their source rather than stored in this repository. CMS may periodically update its annual archives, particularly for the current reporting year. As a result, rerunning the data processing notebook at a later date may produce different results. The compressed processed datasets included in this repository provide a consistent reference for subsequent analyses.
