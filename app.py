@@ -1,6 +1,7 @@
 # Nursing home recommender: Streamlit prototype.
-# Run from the repository root: streamlit run app.py
+# Run from the repository root: streamlit run app-v4.py
 from pathlib import Path
+from html import escape
 import numpy as np
 import pandas as pd
 import plotly.graph_objects as go
@@ -20,7 +21,7 @@ AREA_LABELS = {'staffing': 'Staffing', 'workforce': 'Workforce stability', 'safe
 MEASURES = [m for ms in AREAS.values() for m in ms]
 MEASURE_NAMES = dict(zip(MEASURES, ['Total nurse hours per resident per day', 'RN hours per resident per day', 'Weekend nurse hours per resident per day', 'Weekend RN hours per resident per day', 'Nursing staff turnover (%)', 'RN turnover (%)', 'Infection control citations (3 years)', 'Fines (3 years)', 'Penalties (3 years)', 'Abuse icon (1 = flagged)', 'Quality measure rating (1–5)', 'Long-stay quality rating (1–5)']))
 DIRECTION = {m: (-1 if a in ('workforce', 'safety') else 1) for a, ms in AREAS.items() for m in ms}
-MIN_NEARBY, PAGE_SIZE, MAP_HEIGHT = 5, 10, 480
+MIN_NEARBY, PAGE_SIZE, MAP_HEIGHT, MAP_MIN_WIDTH = 5, 5, 600, 500
 PRESETS = {'Balanced': dict(zip(AREAS, [1,1,1,1])), 'Staffing first': dict(zip(AREAS, [4,2,1,1])), 'Safety & quality first': dict(zip(AREAS, [1,1,3,3]))}
 SHORT = dict(zip(AREAS, ['Staffing','Workforce','Safety','Quality']))
 QUESTIONS = {
@@ -29,8 +30,16 @@ QUESTIONS = {
     'safety': ['Have you had any recent inspection citations, fines or penalties? What changed afterwards?', 'How do you handle infection control and report incidents?'],
     'quality': ['How do you prevent falls, pressure ulcers and hospital readmissions?', 'Have any of your quality measures got worse recently? Why?'],
 }
-SELECT_COLOUR, SCORE_COLOUR, OTHER_HOME = '#14213D', '#6b7a90', '#5f5e5a'
-FLAG_GROUPS = {'No flags': '#2a78d6', '1 flag': '#e8a200', '2+ flags': '#d03b3b'}
+# Colour system (one meaning per colour; mirrored in .streamlit/config.toml):
+#   teal  = what you can click or have selected, and match scores
+#   slate / amber / red = a home with no / 1 / 2+ predicted decline flags (map, cards, charts, notes)
+#   grey  = secondary text, reference lines and the search ring
+BRAND, BRAND_MID, BRAND_SOFT = '#174F50', '#367D78', '#E5F1ED'
+TEXT, MUTED, LINE, BORDER = '#172D30', '#526663', '#8A9694', '#DCE7E2'
+SELECT_COLOUR, SCORE_COLOUR, OTHER_HOME = BRAND, BRAND_MID, MUTED
+FLAG_GROUPS = {'No flags': '#5B7083', '1 flag': '#B86E00', '2+ flags': '#C2412D'}
+# Light background and dark text for the flag labels on the cards.
+FLAG_PILLS = {'No flags': ('#EBEFF3', '#3E4F5E'), '1 flag': ('#FFF0D5', '#865100'), '2+ flags': ('#FBE4E1', '#8E2A1E')}
 PENALTY_LEVELS = {'Off': 0.0, 'Some': 0.25, 'Strong': 0.5}
 MATCH_HELP = 'Average of how this home ranks against nearby homes on the areas you care about, minus any selected decline penalty. It is not a CMS rating.'
 
@@ -156,14 +165,47 @@ def area_chart(home):
     flagged = [bool(home[f'flag_{a}']) for a in areas]
     colour = FLAG_GROUPS[flag_group(sum(flagged))]
     fig = go.Figure(go.Bar(x=scores,y=[AREA_LABELS[a] for a in areas],orientation='h',marker=dict(color=[colour if f else SCORE_COLOUR for f in flagged],cornerradius=4),text=[f'{s:.0f}'+('  ⚠ decline flag' if f else '') for s,f in zip(scores,flagged)],textposition='outside',cliponaxis=False,hoverinfo='skip'))
-    fig.add_vline(x=50,line_dash='dash',line_color='#898781')
+    fig.add_vline(x=50,line_dash='dash',line_color=LINE)
     fig.add_annotation(x=50,y=1,yref='paper',yanchor='bottom',text='nearby middle',showarrow=False)
     fig.update_layout(height=280,margin=dict(l=10,r=10,t=28,b=10),plot_bgcolor='rgba(0,0,0,0)',xaxis=dict(range=[0,130],tickvals=[0,25,50,75,100],title='Area score (0–100)',automargin=True),yaxis=dict(title='',automargin=True),showlegend=False,bargap=.35)
     return fig
 
 
-st.set_page_config(page_title='Nursing Home Finder',layout='wide')
-st.title('Compare nursing homes near you')
+def flag_share_chart(ranked):
+    # Share of homes in the search area flagged in each area, against the 20% flagged nationally.
+    areas = list(AREAS)[::-1]
+    shares = [100 * ranked[f'flag_{a}'].mean() for a in areas]
+    # Amber = more flagged homes here than nationally; teal = at or below the national share.
+    colours = [FLAG_GROUPS['1 flag'] if v > 20 else SCORE_COLOUR for v in shares]
+    fig = go.Figure(go.Bar(x=shares,y=[AREA_LABELS[a] for a in areas],orientation='h',marker=dict(color=colours,cornerradius=4),text=[f'{v:.0f}%' for v in shares],textposition='outside',cliponaxis=False,hoverinfo='skip'))
+    fig.add_vline(x=20,line_dash='dash',line_color=LINE)
+    fig.add_annotation(x=20,y=1,yref='paper',yanchor='bottom',text='20% nationally',showarrow=False)
+    fig.update_layout(height=250,margin=dict(l=10,r=10,t=28,b=10),plot_bgcolor='rgba(0,0,0,0)',xaxis=dict(range=[0,max(60,max(shares)+15)],ticksuffix='%',title='Nearby homes flagged for a possible decline',automargin=True),yaxis=dict(title='',automargin=True),showlegend=False,bargap=.35)
+    return fig
+
+
+st.set_page_config(page_title='Nursing Home Finder', layout='wide')
+st.markdown(f"""<style>
+.stApp {{background:#F7F9F8; color:{TEXT};}}
+[data-testid="stHeader"] {{background:transparent;}}
+.block-container {{padding-top:2.2rem; padding-bottom:2rem; max-width:1700px;}}
+[data-testid="stSidebar"] {{background:#eef3f1;}}
+[data-testid="stSidebar"] h2 {{font-size:1.15rem;}}
+[data-testid="stMetric"] {{background:white; border:1px solid {BORDER}; border-radius:12px; padding:12px;}}
+[data-testid="stMetricLabel"] {{white-space:normal;}}
+[data-testid="stMetricValue"] {{font-size:1.65rem;}}
+[data-testid="stVerticalBlockBorderWrapper"] {{background:white; border-radius:14px;}}
+.stButton button {{border-radius:9px;}}
+.stButton button[kind="primary"] {{background:{BRAND}; color:white; border-color:{BRAND};}}
+.facility {{display:flex; align-items:center; gap:12px; padding:3px 0;}}
+.rank-icon {{background:{BRAND_SOFT}; color:{BRAND}; border-radius:10px; padding:12px; font-weight:700; flex-shrink:0;}}
+.facility-name {{font-size:16px; font-weight:700; line-height:1.3;}}
+.facility-meta {{font-size:13px; color:{MUTED}; margin-top:5px;}}
+.score {{font-size:30px; font-weight:750; color:{BRAND}; line-height:1.1; text-align:center;}}
+.score-label {{font-size:12px; color:{MUTED}; text-align:center;}}
+.flag {{display:inline-block; border-radius:6px; padding:4px 8px; font-size:12px; margin:6px 4px 0 0;}}
+</style>""", unsafe_allow_html=True)
+st.title('Nursing homes near you')
 try:
     homes, latest_period, release_date, flag_models, covers = load_data()
 except (FileNotFoundError, ValueError, KeyError) as exc:
@@ -180,7 +222,9 @@ with st.sidebar:
     st.header('Your search')
     zip_code = st.text_input('ZIP code',value='48104',max_chars=5).strip()
     radius = st.slider('Search radius (miles)',5,100,25,step=5)
-    st.header('What matters most to you?')
+    st.divider()
+    st.header('Your priorities')
+    st.caption('Choose what matters most to your family.')
     choice = st.radio('Priorities',list(PRESETS)+['Custom'],label_visibility='collapsed')
     if choice=='Custom':
         st.caption('Only the relative sizes matter.')
@@ -188,6 +232,7 @@ with st.sidebar:
     else:
         weights = PRESETS[choice]
         st.caption(' · '.join(f'{SHORT[a]} ×{w}' for a,w in weights.items()))
+    st.divider()
     st.header('Predicted decline')
     st.caption('A flag marks a home in the riskiest 20% nationally for a decline in that area in the next CMS releases.')
     penalty_choice = st.radio('Push flagged homes down the list?',list(PENALTY_LEVELS),horizontal=True)
@@ -219,71 +264,52 @@ if st.session_state.get('search_key')!=search_key:
     st.session_state.update(search_key=search_key,page=1,selected=None,last_table=None,last_map=None)
 page = min(st.session_state.get('page',1),n_pages)
 top = shown.iloc[(page-1)*PAGE_SIZE:page*PAGE_SIZE]
-c1,c2,c3,c4 = st.columns(4)
-c1.metric('Homes in search area',len(ranked))
-c2.metric('Median CMS overall rating nearby',f"{ranked['overall_rating'].median():.0f}★")
-c3.metric('Homes with no decline flags',int((ranked['n_flags']==0).sum()))
-c4.metric('Homes with 2+ decline flags',int((ranked['n_flags']>=2).sum()))
-st.subheader('Homes ranked for your priorities')
-view = st.segmented_control('View',['List','Map'],default='List',key='view',label_visibility='collapsed') or 'List'
-st.caption(f'Showing {len(top)} of {len(shown)} homes · page {page} of {n_pages} · click a row or dot to see details below.')
+
+def open_home(ccn):
+    # Remember the home (highlighted in the list and map) and ask for its details window to open.
+    st.session_state.update(selected=ccn, open_details=ccn)
 
 def go_to(new_page):
-    st.session_state.update(page=new_page,selected=None,last_table=None,last_map=None)
+    st.session_state.update(page=new_page, last_map=None)
 
-with st.container():
-    if view=='List':
-        table = top[['rank','facility_name','city','miles','final_score','flags_short']]
-        event = st.dataframe(table,hide_index=True,width='stretch',height=(len(table)+1)*35+3,on_select='rerun',selection_mode='single-row',key=f'table_{page}_{hash(search_key)}',column_config={'rank':st.column_config.NumberColumn('#',width='small'),'facility_name':st.column_config.TextColumn('Home',width='large'),'city':st.column_config.TextColumn('City'),'miles':st.column_config.NumberColumn('Miles',format='%.1f'),'final_score':st.column_config.ProgressColumn('Match score',min_value=min(0,float(shown.final_score.min())),max_value=100,format='%.0f',help=MATCH_HELP,color=SCORE_COLOUR),'flags_short':st.column_config.TextColumn('Decline flags')})
-        rows = tuple(event.selection.rows)
-        if rows and rows!=st.session_state.get('last_table') and rows[0]<len(top):
-            st.session_state['selected']=top.iloc[rows[0]]['ccn']
-        st.session_state['last_table']=rows
-    else:
-        map_slot=st.empty()
-        state=st.session_state.get(f'map_{page}_{hash(search_key)}')
-        try:
-            points=tuple(p.get('customdata') for p in state['selection']['points'] if p.get('customdata') is not None) if state else ()
-        except (KeyError,TypeError):
-            points=()
-        if points and points!=st.session_state.get('last_map'):
-            st.session_state['selected']=points[0]
-        st.session_state['last_map']=points
-    prev,mid,nxt=st.columns([1,2,1])
-    prev.button('← Previous',on_click=go_to,args=(page-1,),disabled=page<=1,width='stretch')
-    mid.markdown(f"<p style='text-align:center'>Page {page} of {n_pages}</p>",unsafe_allow_html=True)
-    nxt.button('Next →',on_click=go_to,args=(page+1,),disabled=page>=n_pages,width='stretch')
-selected=st.session_state.get('selected')
-if selected not in set(shown['ccn']): selected=top['ccn'].iloc[0]
-home=shown.loc[shown['ccn'].eq(selected)].iloc[0]
-if view=='Map':
-    fig=go.Figure()
-    fig.add_trace(go.Scattermap(lat=[home.lat],lon=[home.lon],mode='markers',name='Selected home',marker=dict(size=30,color=SELECT_COLOUR,opacity=.85),hoverinfo='skip'))
-    ring_lat,ring_lon=radius_circle(*centre,radius)
-    fig.add_trace(go.Scattermap(lat=ring_lat,lon=ring_lon,mode='lines',line=dict(color='#52514e',width=2),hoverinfo='skip',showlegend=False))
-    others=shown[~shown['ccn'].isin(top['ccn'])]
-    fig.add_trace(go.Scattermap(lat=others.lat,lon=others.lon,mode='markers',marker=dict(size=13,color='white'),hoverinfo='skip',showlegend=False))
-    fig.add_trace(go.Scattermap(lat=others.lat,lon=others.lon,mode='markers',name='Other nearby homes',marker=dict(size=9,color=OTHER_HOME),customdata=others.ccn,text=others.facility_name,hovertemplate='%{text}<extra>other page</extra>'))
-    for group,colour in FLAG_GROUPS.items():
-        part=top[top.flag_group.eq(group)]
-        if part.empty: continue
-        fig.add_trace(go.Scattermap(lat=part.lat,lon=part.lon,mode='markers+text',name=f'This page: {group.lower()}',marker=dict(size=18,color=colour),text=part['rank'].astype(str),textposition='middle center',textfont=dict(color='white',size=11),customdata=part.ccn,hovertext=part.facility_name+' · '+part.city+' · '+part.flags_short,hovertemplate='#%{text} %{hovertext}<extra></extra>'))
-    fig.update_layout(height=MAP_HEIGHT,margin=dict(l=0,r=0,t=10,b=0),map=dict(style='carto-positron',center=dict(lat=centre[0],lon=centre[1]),zoom=zoom_for_radius(*[centre[0],radius,MAP_HEIGHT])),legend=dict(orientation='h',y=-.02,yanchor='top',x=0))
-    map_slot.plotly_chart(fig,width='stretch',on_select='rerun',selection_mode='points',key=f'map_{page}_{hash(search_key)}')
-st.divider()
-flags=[a for a in AREAS if home[f'flag_{a}']]
-area_scores={a:home[f'score_{a}'] for a in AREAS}
-st.subheader(f"Details: #{home['rank']} {home['facility_name']}")
-st.caption(f"{home['provider_address']}, {home['city']}, {home['state']} {home['zip5']} · {home['miles']} miles · {home['certified_beds']:.0f} beds · {home['ownership_type']}")
-left,right=st.columns(2,gap='large')
-with left:
+def page_of(ccn):
+    return int(np.flatnonzero(shown['ccn'].to_numpy() == ccn)[0]) // PAGE_SIZE + 1
+
+# A map click opens that home's details. Read it before drawing, so the list and map agree.
+map_key = f'map_{page}_{hash(search_key)}'
+state = st.session_state.get(map_key)
+try:
+    points = tuple(str(p['customdata']) for p in state['selection']['points'] if p.get('customdata') is not None) if state else ()
+except (KeyError, TypeError):
+    points = ()
+if points and points != st.session_state.get('last_map') and points[0] in set(shown['ccn']):
+    open_home(points[0])
+    # A faded marker is a home on another page: move to that page so the list shows it too.
+    if page_of(points[0]) != page:
+        page = page_of(points[0])
+        st.session_state['page'] = page
+        top = shown.iloc[(page-1)*PAGE_SIZE:page*PAGE_SIZE]
+        map_key = f'map_{page}_{hash(search_key)}'
+        points = ()
+st.session_state['last_map'] = points
+selected = st.session_state.get('selected')
+if selected not in set(shown['ccn']):
+    selected = None
+
+
+@st.dialog('Home details', width='large')
+def show_details(home):
+
+    flags=[a for a in AREAS if home[f'flag_{a}']]
+    area_scores={a:home[f'score_{a}'] for a in AREAS}
+    st.subheader(f"#{home['rank']} {home['facility_name']}")
+    st.caption(f"{home['provider_address']}, {home['city']}, {home['state']} {home['zip5']} · {home['miles']} miles · {home['certified_beds']:.0f} beds · {home['ownership_type']}")
     m1,m2,m3=st.columns(3)
     m1.metric('Match score',f"{home['final_score']:.0f}",help=MATCH_HELP)
     m2.metric('CMS stars',f"{home['overall_rating']:.0f}★")
     m3.metric('Decline flags',len(flags))
     st.plotly_chart(area_chart(home),width='stretch',config={'displayModeBar':False})
     st.markdown(f"Strongest nearby on **{AREA_LABELS[max(area_scores,key=area_scores.get)].lower()}**; weakest on **{AREA_LABELS[min(area_scores,key=area_scores.get)].lower()}**.")
-with right:
     if flags:
         lifts=flag_models.set_index('area').loc[flags,'test_lift']
         lift_text=f'{lifts.min():.1f}' if round(lifts.min(),1)==round(lifts.max(),1) else f'{lifts.min():.1f}–{lifts.max():.1f}'
@@ -298,6 +324,85 @@ with right:
     if missing: st.caption(f"Some {', '.join(missing)} measures are not reported; they count as average (50).")
     with st.expander('All 12 measures for this home'):
         st.dataframe(explanation_table(home,ranked),hide_index=True,width='stretch')
+
+
+# Search area summary: four numbers always visible, the comparison chart one click away.
+c1,c2,c3,c4 = st.columns(4)
+c1.metric('Homes in search area', len(ranked))
+c2.metric('Median CMS rating nearby', f"{ranked['overall_rating'].median():.0f}★")
+c3.metric('Homes with no decline flags', int((ranked['n_flags']==0).sum()))
+c4.metric('Homes with 2+ decline flags', int((ranked['n_flags']>=2).sum()))
+worst = max(AREAS, key=lambda a: ranked[f'flag_{a}'].mean())
+with st.expander(f"How does this area compare? {AREA_LABELS[worst]} has the most flagged homes "
+                 f"({100 * ranked[f'flag_{worst}'].mean():.0f}% vs 20% nationally)"):
+    st.plotly_chart(flag_share_chart(ranked), width='stretch', config={'displayModeBar': False})
+    st.caption('Nationally, 20% of homes are flagged in each area. Amber areas have more flagged homes here than that.')
+
+# One heading over both columns: the list and the map show the same ranked homes.
+COLUMNS = [1, 1.1]
+first, last = (page-1)*PAGE_SIZE + 1, (page-1)*PAGE_SIZE + len(top)
+st.subheader('Recommended homes')
+st.caption(f'Homes {first}–{last} of {len(shown)}, ranked by match score. Map numbers match the list; faded markers '
+           'are homes on other pages. Select a home or a marker to see its details.')
+
+results, area_map = st.columns(COLUMNS, gap='large')
+with results:
+    for _, row in top.iterrows():
+        active = row.ccn == selected
+        with st.container(border=True):
+            info, score = st.columns([3, 1])
+            with info:
+                name = escape(str(row.facility_name))
+                location = escape(f'{row.city}, {row.state} · {row.miles:.1f} miles')
+                stars = f'{row.overall_rating:.0f} ★' if pd.notna(row.overall_rating) else 'Not rated'
+                flags_text = ', '.join(AREA_LABELS[a] for a in AREAS if row[f'flag_{a}'])
+                flag_label = f'⚠ {flags_text}' if flags_text else 'No predicted decline flags'
+                bg, fg = FLAG_PILLS[row.flag_group]
+                st.markdown(f'<div class="facility"><div class="rank-icon">#{row["rank"]}</div><div><div class="facility-name">{name}</div><div class="facility-meta">{location}</div><span class="flag" style="background:#EEF3F1;color:#294944">CMS: {stars}</span><span class="flag" style="background:{bg};color:{fg}">{escape(flag_label)}</span></div></div>', unsafe_allow_html=True)
+            with score:
+                st.markdown(f'<div class="score">{row.final_score:.0f}</div><div class="score-label">Match score</div>', unsafe_allow_html=True)
+            st.button('View details →', key=f'home_{row.ccn}', type='primary' if active else 'secondary', width='stretch', on_click=open_home, args=(row.ccn,))
+    prev, mid, nxt = st.columns([1,1,1])
+    prev.button('← Previous', on_click=go_to, args=(page-1,), disabled=page<=1, width='stretch')
+    mid.markdown(f"<p style='text-align:center;margin-top:.45rem'>Page {page} of {n_pages}</p>", unsafe_allow_html=True)
+    nxt.button('Next →', on_click=go_to, args=(page+1,), disabled=page>=n_pages, width='stretch')
+
+with area_map:
+    fig=go.Figure()
+    if selected is not None:
+        sel=shown.loc[shown['ccn'].eq(selected)].iloc[0]
+        fig.add_trace(go.Scattermap(lat=[sel.lat],lon=[sel.lon],mode='markers',name='Last viewed',marker=dict(size=32,color=SELECT_COLOUR,opacity=.85),hoverinfo='skip'))
+    ring_lat,ring_lon=radius_circle(*centre,radius)
+    fig.add_trace(go.Scattermap(lat=ring_lat,lon=ring_lon,mode='lines',line=dict(color=LINE,width=2),hoverinfo='skip',showlegend=False))
+    # Every home is numbered and coloured by its flags. Homes on this page are full size;
+    # homes on other pages are smaller and faded. Other pages are drawn first so this page sits on top.
+    on_page = shown['ccn'].isin(top['ccn'])
+    for this_page in (False, True):
+        for group,colour in FLAG_GROUPS.items():
+            part=shown[on_page.eq(this_page) & shown.flag_group.eq(group)]
+            if part.empty: continue
+            where = 'this page' if this_page else 'page ' + ((part['rank']-1)//PAGE_SIZE+1).astype(str)
+            fig.add_trace(go.Scattermap(
+                lat=part.lat,lon=part.lon,mode='markers+text',name=group,legendgroup=group,
+                showlegend=this_page or not top.flag_group.eq(group).any(),
+                marker=dict(size=20 if this_page else 16,color=colour,opacity=1 if this_page else .45),
+                text=part['rank'].astype(str),textposition='middle center',
+                textfont=dict(color='white',size=11 if this_page else 9),
+                customdata=part.ccn,
+                hovertext='#'+part['rank'].astype(str)+' '+part.facility_name+' · '+part.city+' · '+part.flags_short+' ('+where+')',
+                hovertemplate='%{hovertext}<extra></extra>'))
+    # Streamlit cannot know the browser width, so fit the search circle to the smaller of the map
+    # height and a laptop-sized column width; on wider screens there is just more map around it.
+    zoom = zoom_for_radius(centre[0], radius, min(MAP_HEIGHT, MAP_MIN_WIDTH))
+    fig.update_layout(height=MAP_HEIGHT,margin=dict(l=0,r=0,t=10,b=0),map=dict(style='carto-positron',center=dict(lat=centre[0],lon=centre[1]),zoom=zoom),legend=dict(orientation='h',y=-.02,yanchor='top',x=0))
+    st.plotly_chart(fig,width='stretch',on_select='rerun',selection_mode='points',key=map_key)
+
+# Open the details window once per request; closing it leaves the list and map exactly as they were.
+to_open = st.session_state.pop('open_details', None)
+if to_open in set(shown['ccn']):
+    show_details(shown.loc[shown['ccn'].eq(to_open)].iloc[0])
+
+
 with st.expander('How reliable are the decline flags?'):
     rel=flag_models.assign(area=flag_models.area.map(AREA_LABELS))[['area','model','test_lift','test_precision','test_recall','flag_beats_baseline3']].rename(columns={'area':'Area','model':'Model','test_lift':'Lift','test_precision':'Precision','test_recall':'Recall','flag_beats_baseline3':"Beats the home's own trend"})
     st.dataframe(rel.round(2),hide_index=True,width='stretch')
