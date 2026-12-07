@@ -1,0 +1,17 @@
+# Colour system for the nursing home app (one meaning per colour), shared with the
+# palette at the top of app-v4.py:
+#   teal  = what you can click or have selected (buttons, sliders, radio buttons, the
+#           List/Map switch, the selected home on the map) and match scores
+#   slate / amber / red = a home with no / 1 / 2+ predicted decline flags; Streamlit's
+#           info, warning and error boxes use the same three colours
+#   grey  = secondary text, reference lines and the search ring
+# base = "light" keeps the app readable when the computer is in dark mode.
+[theme]
+base = "light"
+primaryColor = "#174F50"
+backgroundColor = "#F7F9F8"
+secondaryBackgroundColor = "#EEF3F1"
+textColor = "#172D30"
+blueColor = "#5B7083"
+yellowColor = "#B86E00"
+redColor = "#C2412D"
