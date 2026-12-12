@@ -134,7 +134,7 @@ python -m streamlit run app.py
 
 ### 8. ZIP Code Centre Points
 
-The recommender (`app.py` and `Notebooks/05_recommender_with_decline_flags (1).ipynb`) centres each search on the searched ZIP code's centre point, read from:
+The recommender (`app.py` and `Notebooks/05_recommender_with_decline_flags_2023_2026.ipynb`) centres each search on the searched ZIP code's centre point, read from:
 
 ```text
 Working Data/zip_centroids.csv.gz
@@ -158,6 +158,24 @@ out = out.dropna().drop_duplicates('zip5').sort_values('zip5')
 out.to_csv('Working Data/zip_centroids.csv.gz', index=False, compression='gzip')
 ```
 
+### Notebook Pipeline
+
+Run the notebooks in order. Each one reads the outputs of the ones before it.
+
+| Notebook | Produces | Read by |
+|---|---|---|
+| `01_combine_provider_info_2023_2026` | `Working Data/Provider Info Yearly/*_provider_info_monthly_combined.csv` | 02, 04, 05, 06, `app.py` |
+| `02_provider_info_features_2023_2026` | `Processed Data/nursing_home_provider_features_2023_2026.csv.gz` (facility-month panel of the 12 measures) | 03, 04 |
+| `03_inspection_features_and_alt_labels_2023_2026` — **inspection features and alternative labels** | `Processed Data/nursing_home_target_labels_2023_2026.csv.gz`: inspection-timing features used by the 04 models, plus alternative event labels | 04 |
+| | `Processed Data/nursing_home_decline_labels_2023_2026.csv.gz`: alternative percentile decline labels | 04 (only when `FAST_MODE = False`) |
+| `04_target_labels_and_models_2023_2026` — **primary target labels and models** | Builds the four primary labels (`y_staffing`, `y_workforce`, `y_safety`, `y_quality`, section 4), trains and evaluates the models, and writes `Working Data/Report Models/` (`latest_homes_with_flags.csv`, `flag_models.csv`, `data_collection_intervals.csv`, `model_comparison.csv`, …) | 05, 06, `app.py` |
+| `05_recommender_with_decline_flags_2023_2026` | Recommender walkthrough (no files written) | — |
+| `06_report_figures_2023_2026` | `Working Data/Report Figures/` | report |
+
+**Where labels are created:** the labels the models predict are defined in Notebook 04, section 4, not in Notebook 03. They stay in Notebook 04 because their thresholds are set on the training months only. Notebook 03's labels are alternative definitions used only in Notebook 04's label robustness check (section 12).
+
 ### Reproducibility
 
 The original CMS datasets are downloaded directly from their source rather than stored in this repository. CMS may periodically update its annual archives, particularly for the current reporting year. As a result, rerunning the data processing notebook at a later date may produce different results. The compressed processed datasets included in this repository provide a consistent reference for subsequent analyses.
+
+**Full mode and fast mode.** Notebook 04 runs in full mode (`FAST_MODE = False`), and the results and figures in the report come from that run (about 30 minutes on a 16 GB laptop). For a quicker run, set `FAST_MODE = True`. It trains the random forests with 40 trees instead of 200, uses 30 bootstrap draws instead of 100, and skips the extended analyses, including the label robustness check. The data, labels and train/validation/test split are the same in both modes, but model results differ slightly: for example, the staffing random forest's test lift is 2.10 in full mode and 2.06 in fast mode. After rerunning Notebook 04, rerun Notebook 06 so the report figures match.
