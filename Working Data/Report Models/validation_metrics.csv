@@ -1,13 +1,13 @@
 area,model,pr_auc
-staffing,Baseline 3: own-area history,0.2635801209255625
+staffing,Baseline 3: own-area history,0.26855937835182864
 staffing,Logistic regression,0.2733461299697813
-staffing,Random forest,0.28112011199964493
-workforce,Baseline 3: own-area history,0.23464190517007893
-workforce,Logistic regression,0.24776221637831575
-workforce,Random forest,0.2516497294039909
-safety,Baseline 3: own-area history,0.33397199662026616
-safety,Logistic regression,0.28144894236366397
-safety,Random forest,0.31424540897060665
-quality,Baseline 3: own-area history,0.38276661932658695
-quality,Logistic regression,0.37253744531940597
-quality,Random forest,0.3911237281705613
+staffing,Random forest,0.28314928275914575
+workforce,Baseline 3: own-area history,0.2376734469899573
+workforce,Logistic regression,0.24775252806983838
+workforce,Random forest,0.2604267610600474
+safety,Baseline 3: own-area history,0.3371719459401415
+safety,Logistic regression,0.28144894814310745
+safety,Random forest,0.3153000356495838
+quality,Baseline 3: own-area history,0.3830726967825908
+quality,Logistic regression,0.3725319555612121
+quality,Random forest,0.3987581831182171
